@@ -365,11 +365,9 @@ def grouped_bootstrap_delta(
     draws: int = 1000,
 ) -> dict[str, float]:
     rng = np.random.default_rng(seed)
-    groups = frame["source_group"].astype(str).unique()
-    grouped = {
-        group: np.where(frame["source_group"].astype(str).to_numpy() == group)[0]
-        for group in groups
-    }
+    group_labels = frame["source_group"].astype(str)
+    groups = group_labels.unique()
+    grouped = group_labels.groupby(group_labels, sort=False).indices
     deltas: list[float] = []
     for _ in range(draws):
         selected = rng.choice(groups, size=len(groups), replace=True)
