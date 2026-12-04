@@ -18,3 +18,19 @@ def test_adaptive_anchors_are_source_group_unique_and_have_continuous_coverage(
     coverage = anchor_coverage(frame.loc[frame["split"] == "final"], selected.diagnostics)
     assert ((coverage >= 0.0) & (coverage <= 1.0)).all()
     assert len(set(coverage.round(6))) > 1
+
+
+def test_coverage_chunks_preserve_dense_scores(monkeypatch):
+    import numpy as np
+    import pandas as pd
+
+    import evalforge.anchors as module
+
+    monkeypatch.setattr(module, "anchor_state_features", lambda frame: frame.to_numpy())
+    rng = np.random.default_rng(42)
+    a = pd.DataFrame(rng.random((250, 8)))
+    frame = pd.concat([a, a, a], ignore_index=True)
+    frame.iloc[1::2, 0] += 0.01
+    scale = np.maximum(np.std(a.to_numpy(), axis=0), 0.25)
+    dense = np.sqrt(((frame.to_numpy()[:, None] - a.to_numpy()[None, :]) / scale) ** 2).mean(axis=2)
+    np.testing.assert_array_equal(module.anchor_coverage(frame, a), np.exp(-dense.min(axis=1)))
