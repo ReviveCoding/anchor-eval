@@ -131,5 +131,15 @@ def anchor_coverage(frame: pd.DataFrame, anchors: pd.DataFrame) -> np.ndarray:
     x = anchor_state_features(frame)
     a = anchor_state_features(anchors)
     scale = np.maximum(np.std(a, axis=0, ddof=0), 0.25)
-    distances = np.sqrt(((x[:, None, :] - a[None, :, :]) / scale) ** 2).mean(axis=2)
-    return np.exp(-np.min(distances, axis=1))
+    # Bound the broadcast work array even when many evaluation rows share an anchor set.
+    bytes_per_row = a.shape[0] * a.shape[1] * np.result_type(x, a, scale).itemsize
+    batch_size = max(1, (8 * 1024 * 1024) // max(1, bytes_per_row))
+    coverage = np.empty(len(x), dtype=np.result_type(x, a, scale))
+    for start in range(0, len(x), batch_size):
+        stop = min(start + batch_size, len(x))
+        delta = x[start:stop, None, :] - a[None, :, :]
+        delta /= scale
+        np.square(delta, out=delta)
+        np.sqrt(delta, out=delta)
+        coverage[start:stop] = np.exp(-delta.mean(axis=2).min(axis=1))
+    return coverage
