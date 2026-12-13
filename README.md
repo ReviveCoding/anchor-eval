@@ -12,6 +12,8 @@ Each response pair is routed to one of three actions:
 
 A run also emits `PASS`, `CONDITIONAL_PASS`, or `BLOCK`. Controlled synthetic evidence validates software behavior but can never qualify a release.
 
+Operating thresholds in `operating_point_recommendations.csv` are selected on the policy split before final scoring. Columns prefixed with `final_` report held-out outcomes at those frozen thresholds. Earlier recommendation tables selected on final labels and are exploratory only. The sweep in `decision_scenarios.csv` remains a post hoc sensitivity analysis.
+
 ## Windows judge scoring and package checks
 
 Windows judge scoring uses BF16 Qwen loading by default. An isolated child process verifies that the model can load before any scoring artifacts are created. The 4-bit path requires explicit opt-in after separate local qualification. The runner requires at least 12 GiB of free VRAM.

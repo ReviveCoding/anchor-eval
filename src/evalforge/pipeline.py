@@ -36,6 +36,7 @@ from .data import (
 )
 from .dpo import build_equal_budget_label_pools
 from .evaluation import (
+    evaluate_frozen_profiles,
     evaluate_prediction,
     grouped_bootstrap_delta,
     operating_profile_scenarios,
@@ -282,6 +283,16 @@ def _run_into(config: dict[str, Any], run_dir: Path, public_run_dir: Path) -> No
         public_path="artifacts/candidate_bundle.joblib",
     )
 
+    order_gap_limit = float(config["routing"]["max_order_delta"])
+    style_gap_limit = float(config["routing"]["max_style_delta"])
+    frozen_profiles = operating_profile_scenarios(
+        policy,
+        routed.predict(policy),
+        max_wrong_auto_label_rate=float(config["routing"]["max_wrong_auto_label_rate"]),
+        order_gap_limit=order_gap_limit,
+        style_gap_limit=style_gap_limit,
+    )
+
     metric_rows: list[dict[str, Any]] = []
     slices: list[pd.DataFrame] = []
     predictions: list[pd.DataFrame] = []
@@ -310,8 +321,6 @@ def _run_into(config: dict[str, Any], run_dir: Path, public_run_dir: Path) -> No
     all_predictions.to_csv(numeric_dir / "predictions.csv", index=False)
 
     assert routed_final_prediction is not None
-    order_gap_limit = float(config["routing"]["max_order_delta"])
-    style_gap_limit = float(config["routing"]["max_style_delta"])
     scenarios = threshold_scenarios(
         final,
         routed_final_prediction,
@@ -319,13 +328,10 @@ def _run_into(config: dict[str, Any], run_dir: Path, public_run_dir: Path) -> No
         order_gap_limit=order_gap_limit,
         style_gap_limit=style_gap_limit,
     )
+    scenarios["analysis_role"] = "posthoc_final_sensitivity"
     scenarios.to_csv(numeric_dir / "decision_scenarios.csv", index=False)
-    profile_scenarios = operating_profile_scenarios(
-        final,
-        routed_final_prediction,
-        max_wrong_auto_label_rate=float(config["routing"]["max_wrong_auto_label_rate"]),
-        order_gap_limit=order_gap_limit,
-        style_gap_limit=style_gap_limit,
+    profile_scenarios = evaluate_frozen_profiles(
+        frozen_profiles, final, routed_final_prediction, order_gap_limit, style_gap_limit
     )
     profile_scenarios.to_csv(numeric_dir / "operating_point_recommendations.csv", index=False)
 
