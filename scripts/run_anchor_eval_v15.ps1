@@ -19,8 +19,12 @@
     # failed pip/build/test/scoring command from being masked by a later command.
     # ========================================================================
 
-    $RepoRoot = "C:\Users\bjw-0\Downloads\Apple03_anchor-eval"
-    $DataRoot = "C:\Users\bjw-0\Downloads\Project_Data"
+    $RepoRoot = Split-Path -Parent $PSScriptRoot
+    $DataRoot = if ($env:ANCHOR_EVAL_DATA_ROOT) {
+        $env:ANCHOR_EVAL_DATA_ROOT
+    } else {
+        Join-Path (Split-Path -Parent $RepoRoot) "Project_Data"
+    }
     $FinQARoot = Join-Path $DataRoot "FinQA-main"
     $JudgeBenchRoot = Join-Path $DataRoot "JudgeBench"
 
