@@ -22,7 +22,18 @@ Let $A$ contain automatically accepted pairs out of $N$ eligible pairs. Coverage
 | FinQA archive adapter | 491 pairs from 500 requested examples | Pair construction coverage of 98.2% |
 | v1.5 test suite | 48 tests passed | Software and loader contracts |
 
-The 98.2% figure measures ingestion. It says nothing about judge accuracy. Run `python -m evalforge run --config configs/smoke.yaml` for the CPU path. The v1.5 record distinguishes mocked loader tests from native BF16 scoring. A frozen external comparison and equal-budget downstream training would be necessary to attribute a preference-learning gain to routing.
+The 98.2% figure measures ingestion. It says nothing about judge accuracy. Run `python -m evalforge run --config configs/smoke.yaml` for the CPU path. The v1.5 record distinguishes mocked loader tests from native BF16 scoring. The subsequent downstream study used a separate evaluation protocol.
+
+## Equal-budget transfer to JudgeBench
+
+The archived AnchorEval technical documentation (sections 9–13) reports a single-seed comparison of two LoRA adapters. The raw and routed arms received the same 66 financial QA examples. Their preference labels agreed on 61, leaving only five examples on which routing could alter supervision.
+
+| JudgeBench outcome | Raw labels | Routed labels |
+| --- | ---: | ---: |
+| Correct by mean-token log probability | 351/620 | 349/620 |
+| Correct only in this arm | 4 | 2 |
+
+The paired accuracy difference is −2/620, or −0.323 percentage points. Six discordant pairs give an exact two-sided probability of 0.6875 under equal win probabilities. The bootstrap interval for the difference is approximately [−0.01129, 0.00484]. The study found no downstream advantage on this panel. The small training contrast, domain change and single seed limit the conclusion. The repository describes the training protocol. Recomputing these counts requires the archived predictions.
 
 ## Source record
 
