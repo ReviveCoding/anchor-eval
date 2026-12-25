@@ -185,4 +185,6 @@ Before external GPU evidence:
 
 Do not claim production readiness, human alignment, external superiority, DPO transfer improvement, or Apple deployment until immutable external artifacts, local GPU execution, multi-seed comparisons, and release gates support those claims.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)

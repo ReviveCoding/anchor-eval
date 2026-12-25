@@ -1,0 +1,209 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={When a pairwise preference can enter training},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize anchor-eval}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\small
+
+\pdfbookmark[0]{When a pairwise preference can enter training}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries When a pairwise preference can enter training\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+AnchorEval studies the label that a preference model would learn from. Two responses may receive a confident ranking even when the judge reverses its choice after a position swap. The system uses verifier evidence, disagreement and reference coverage to decide which pairs require another judgment.
+
+\sub{Main finding}
+
+Only five training preferences changed under routing. On the external judge panel, six decisions changed correctness. The latter six determine the exact paired test, even though all 620 examples contribute to accuracy.
+
+\sub{A comparison with explicit data roles}
+
+C0 covers cases with deterministic evidence. C1 uses the raw judge and C2 fits a text-pair classifier with swap augmentation. C3 calibrates against stratified static anchors. C4 selects references adaptively and estimates the chance that the evaluator is correct. C5 adds a routing policy.
+
+The correctness model sees margin, verifier availability, order disagreement, style sensitivity, rubric uncertainty, length asymmetry and anchor coverage. Anchor fitting and confidence fitting use disjoint source groups within calibration. The training split fits the text model and blend. Only the policy split can set thresholds. Preference-pool construction and final evaluation each have separate data.
+
+Let $A$ contain automatically accepted pairs out of $N$ eligible pairs. Coverage is $|A|/N$. Selective error is the count of incorrect labels in $A$ divided by $|A|$ and is undefined for an empty pool. Compare errors at matched coverage and record escalation and quarantine separately. Otherwise a policy can improve apparent precision simply by withholding more pairs. A verifier conflict can require quarantine even at a large score margin.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Raw versus routed pair labels & Correct preferences on 620 questions & Single seed \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/anchor-eval/tree/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb}{\texttt{4b63d26d9d7d}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup \small\linespread{1.02}\selectfont 
+
+\sub{Recorded checks}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.31\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.38\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Check & \bfseries\color{Teal} Evidence & \bfseries\color{Teal} Interpretation \\
+\midrule
+Controlled validation & 5 seeds, 30 candidate-seed rows & Six candidate paths exercised per seed \\
+FinQA archive adapter & 491 pairs from 500 requested examples & Pair construction coverage of 98.2\% \\
+v1.5 test suite & 48 tests passed & Software and loader contracts \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The 98.2\% figure measures ingestion. It says nothing about judge accuracy. Run {\small\texttt{python -m evalforge run --config configs/\allowbreak{}smoke.yaml}} for the CPU path. The v1.5 record distinguishes mocked loader tests from native BF16 scoring. The subsequent downstream study used a separate evaluation protocol.
+
+\sub{Equal-budget transfer to JudgeBench}
+
+The archived AnchorEval technical documentation (sections 9 to 13) reports a single-seed comparison of two LoRA adapters. The raw and routed arms received the same 66 financial QA examples. Their preference labels agreed on 61, leaving only five examples on which routing could alter supervision.
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.31\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.38\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} JudgeBench outcome & \bfseries\color{Teal} Raw labels & \bfseries\color{Teal} Routed labels \\
+\midrule
+Correct by mean-token log probability & 351/620 & 349/620 \\
+Correct only in this arm & 4 & 2 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The paired accuracy difference is \ensuremath{-}2/620, or \ensuremath{-}0.323 percentage points. Six discordant pairs give an exact two-sided probability of 0.6875 under equal win probabilities. The bootstrap interval for the difference is approximately [\ensuremath{-}0.01129, 0.00484]. The study found no downstream advantage on this panel. The small training contrast, domain change and single seed limit the conclusion.
+
+\sub{Numerical check}
+
+\mathline{351+349-2(347)=6}
+
+The unit of downstream analysis is the judge question. The five training disagreements describe the intervention. They cannot be joined one to one with changes on the evaluation panel.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{What six discordances can establish}
+
+Denote raw-only and routed-only successes by $b$ and $c$. Write $h$ for joint successes. Then $h=351-4=347=349-2$, and $620-h-b-c=267$ pairs failed under both adapters. This reconstruction checks both the trial count and the direction of the observed change.
+
+\sub{Proposition}
+
+Under the null of independent fair orientations among discordant pairs, the routed win count conditional on six changes is binomial with success probability one half.
+
+\mathline{P(X\le2\ \mathrm{or}\ X\ge4)=2\frac{1+6+15}{2^6}=\frac{44}{64}.}
+
+\textbf{Derivation.} Each orientation vector has probability $1/64$. Exactly $\binom{6}{j}$ vectors have $j$ routed wins. Symmetry about three wins gives the two tails in the display. The conditioning removes the probability of a tie from the test. Dependence among related questions would invalidate the independent orientation argument.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Routed wins of six & \bfseries\color{Teal} Net correct & \bfseries\color{Teal} Two-sided probability \\
+\midrule
+0 & \ensuremath{-}6 & 0.03125 \\
+1 & \ensuremath{-}4 & 0.21875 \\
+2 & \ensuremath{-}2 & 0.6875 \\
+3 & 0 & 1 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Only the third row describes the reported panel. One reorientation would make the result a tie. Holding the number of disagreements fixed is a diagnostic for resolution, not a model of what another training seed would produce.
+
+\chaptertitle{04\quad VERIFICATION}{Recovering the paired information}
+
+\kicker{Audit unit\quad judge question}
+
+Align response order before comparing pair labels. Retain one row per judge item with both scores and the length normalization convention. Reconstruct the four cells before bootstrapping. For a repeated training study, vary adapter seeds separately from the resampling of judge items.
+
+\sub{Statistical considerations}
+
+For two binary outcomes measured on the same eligible units, let $g$ count changes from failure to success and $l$ changes from success to failure. Define $D_i$ as candidate success minus reference success. Under independent pairs the sample mean and its estimated variance are
+
+\mathline{\bar D=\frac{g-l}{n},\qquad \widehat{\operatorname{Var}}(\bar D)=\frac{g+l-n\bar D^2}{n(n-1)}\quad(n>1).}
+
+Each discordance contributes one squared difference and each agreement contributes zero. Centering these squares and dividing by the sample degrees of freedom gives the variance formula. Marginal success totals recover the numerator of the mean, but generally leave $g+l$ unknown.
+
+Retain tied failures in the denominator. When records share an underlying source, sum paired changes within that source before assessing uncertainty. An exact sign comparison assumes independent orientations under its null. A test on a selected subset answers a narrower question than a comparison across all scheduled cases.
+
+\sub{Archived supervision}
+
+The repository describes the training protocol. Recomputing these counts requires the archived predictions.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{anchor-eval}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/VALIDATION_V1_5.md}{VALIDATION\_\allowbreak{}V1\_\allowbreak{}5.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/docs/CLAIM_BOUNDARY.md}{docs/\allowbreak{}CLAIM\_\allowbreak{}BOUNDARY.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/src/evalforge/anchors.py}{src/\allowbreak{}evalforge/\allowbreak{}anchors.py}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/docs/GPU_DPO_PROTOCOL.md}{docs/\allowbreak{}GPU\_\allowbreak{}DPO\_\allowbreak{}PROTOCOL.md}}
+
+\entry{A1}{Jinwoo Bae. AnchorEval. Detailed Technical Documentation Report, sections 9 to 13. LoRA supervision and JudgeBench transfer.}
+
+\endgroup
+
+\sub{Methods and data}
+
+JudgeBench [M1] supplies the downstream questions. LoRA [M2] defines the adapter family. The test conditions on matched changes in correctness [M3]. It evaluates transfer after training, a different question from judging the accepted labels directly.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://arxiv.org/abs/2410.12784}{Sijun Tan et al. (2024). JudgeBench: A Benchmark for Evaluating LLM-based Judges. arXiv 2410.12784.}}
+
+\entry{M2}{\href{https://arxiv.org/abs/2106.09685}{Edward J. Hu et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. arXiv 2106.09685.}}
+
+\entry{M3}{\href{https://doi.org/10.1007/BF02295996}{Q. McNemar (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika. 10.1007/BF02295996}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/anchor-eval}{ReviveCoding / anchor-eval}\par}
+
+\end{document}
