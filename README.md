@@ -184,3 +184,5 @@ Before external GPU evidence:
 > Implemented a local-first evaluator-validity framework with source-group split protection, reference-conditioned calibration, counterfactual bias diagnostics, risk-aware routing, provenance-bound held-out evaluation, equal-budget DPO pool construction, and clean wheel/source-distribution installation verification.
 
 Do not claim production readiness, human alignment, external superiority, DPO transfer improvement, or Apple deployment until immutable external artifacts, local GPU execution, multi-seed comparisons, and release gates support those claims.
+
+[Technical report](TECHNICAL_REPORT.md)
