@@ -41,3 +41,70 @@ def test_operating_profiles_preserve_capacity_order_and_guardrails(capacities):
             assert row["coverage"] == 0.25
             assert row["threshold"] == 0.9
             assert row["wrong_auto_label_rate"] == 0.0
+
+
+def test_frozen_recommendation_survives_final_error():
+    from evalforge.evaluation import evaluate_frozen_profiles
+
+    final = pd.DataFrame(
+        dict(
+            gold_preference=["B"],
+            deterministic_verifiable=[False],
+            verifier_preference=["B"],
+            raw_judge_p_a=[0.8],
+            raw_judge_p_a_swapped=[0.2],
+            raw_judge_p_a_style=[0.8],
+            raw_judge_p_a_style_swapped=[0.2],
+        )
+    )
+    prediction = CandidatePrediction(
+        candidate_id="fixture",
+        p_a=np.array([0.8]),
+        p_correct=np.array([0.9]),
+        route=np.array(["UNROUTED"]),
+        reason_code=np.array([""]),
+        latency_ms=0,
+        metadata={},
+    )
+    policy = final.assign(gold_preference="A")
+    frozen = operating_profile_scenarios(policy, prediction, 0.0, 0.2, 0.2)
+    result = evaluate_frozen_profiles(frozen, final, prediction, 0.2, 0.2)
+    assert result.threshold.equals(frozen.threshold)
+    assert result.policy_wrong_auto_label_rate.eq(0).all()
+    assert result.final_wrong_auto_label_rate.eq(1).all()
+
+
+def test_invalid_release_metrics_or_thresholds_block():
+    from evalforge.evaluation import select_release_decision
+
+    metrics = dict(
+        wrong_auto_label_rate=0.01,
+        auto_accept_raw_order_flip_rate=0.01,
+        auto_accept_raw_style_flip_rate=0.01,
+        ece_correctness=0.01,
+        auto_accept_coverage=0.9,
+    )
+    thresholds = dict(
+        max_wrong_auto_label_rate=0.1,
+        max_order_flip_rate=0.1,
+        max_style_flip_rate=0.1,
+        max_ece=0.1,
+        min_auto_accept_coverage=0.8,
+    )
+
+    def status(values, limits):
+        return select_release_decision(
+            values,
+            **limits,
+            source_type="external_benchmark",
+            provenance_verified=True,
+            raw_judge_statuses={"local_scored"},
+            policy_feasible=True,
+        ).status
+
+    assert status(metrics, thresholds) == "PASS"
+    for bad in (float("nan"), float("inf"), -1, 1.01, None, False):
+        for key in metrics:
+            assert status({**metrics, key: bad}, thresholds) == "BLOCK"
+        for key in thresholds:
+            assert status(metrics, {**thresholds, key: bad}) == "BLOCK"

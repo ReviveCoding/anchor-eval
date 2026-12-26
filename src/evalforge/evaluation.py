@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
+from numbers import Real
 from pathlib import Path
 
 import numpy as np
@@ -303,6 +304,34 @@ def operating_profile_scenarios(
     return pd.DataFrame(rows)
 
 
+def evaluate_frozen_profiles(
+    profiles: pd.DataFrame,
+    frame: pd.DataFrame,
+    prediction: CandidatePrediction,
+    order_gap_limit: float,
+    style_gap_limit: float,
+) -> pd.DataFrame:
+    """Report final outcomes without reselecting infeasible or underperforming policies."""
+    selected = profiles["feasible"].astype(bool)
+    result = profiles.rename(
+        columns={
+            key: f"policy_{key}"
+            for key in ("feasible", "coverage", "escalation_rate", "wrong_auto_label_rate")
+        }
+    ).copy()
+    for field in ("coverage", "escalation_rate", "wrong_auto_label_rate", "accepted_pairs"):
+        result[f"final_{field}"] = float("nan")
+    if selected.any():
+        fixed = threshold_scenarios(
+            frame, prediction, profiles.loc[selected, "threshold"], order_gap_limit, style_gap_limit
+        )
+        fixed["escalation_rate"] = 1.0 - fixed["coverage"]
+        fixed.loc[fixed["accepted_pairs"] == 0, "wrong_auto_label_rate"] = float("nan")
+        for field in ("coverage", "escalation_rate", "wrong_auto_label_rate", "accepted_pairs"):
+            result.loc[selected, f"final_{field}"] = fixed[field].to_numpy()
+    return result
+
+
 def select_release_decision(
     metrics: dict[str, float],
     max_wrong_auto_label_rate: float,
@@ -324,22 +353,30 @@ def select_release_decision(
         reasons.append("local_judge_scoring_not_verified")
     if not policy_feasible:
         reasons.append("policy_capacity_or_risk_constraint_infeasible")
-    if (
-        not np.isfinite(metrics["wrong_auto_label_rate"])
-        or metrics["wrong_auto_label_rate"] > max_wrong_auto_label_rate
-    ):
-        reasons.append("wrong_auto_label_rate_exceeds_gate")
-    if metrics["auto_accept_raw_order_flip_rate"] > max_order_flip_rate:
-        reasons.append("auto_accept_raw_order_flip_exceeds_gate")
-    if metrics["auto_accept_raw_style_flip_rate"] > max_style_flip_rate:
-        reasons.append("auto_accept_raw_style_flip_exceeds_gate")
-    if metrics["ece_correctness"] > max_ece:
-        reasons.append("calibration_error_exceeds_gate")
-    if (
-        not np.isfinite(metrics["auto_accept_coverage"])
-        or metrics["auto_accept_coverage"] < min_auto_accept_coverage
-    ):
-        reasons.append("auto_accept_coverage_below_gate")
+    checks = (
+        ("wrong_auto_label_rate", max_wrong_auto_label_rate, "wrong_auto_label_rate_exceeds_gate"),
+        (
+            "auto_accept_raw_order_flip_rate",
+            max_order_flip_rate,
+            "auto_accept_raw_order_flip_exceeds_gate",
+        ),
+        (
+            "auto_accept_raw_style_flip_rate",
+            max_style_flip_rate,
+            "auto_accept_raw_style_flip_exceeds_gate",
+        ),
+        ("ece_correctness", max_ece, "calibration_error_exceeds_gate"),
+        ("auto_accept_coverage", min_auto_accept_coverage, "auto_accept_coverage_below_gate"),
+    )
+    for name, limit, failure in checks:
+        value = metrics.get(name)
+        if not all(
+            isinstance(v, Real) and not isinstance(v, bool) and np.isfinite(v) and 0 <= v <= 1
+            for v in (value, limit)
+        ):
+            reasons.append(f"invalid_metric_or_threshold_{name}")
+        elif value < limit if name == "auto_accept_coverage" else value > limit:
+            reasons.append(failure)
     if not reasons:
         return ReleaseDecision("PASS", tuple())
     release_blockers = [
