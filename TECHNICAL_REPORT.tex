@@ -16,29 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize anchor-eval}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
-\linespread{1.075}\selectfont
+\linespread{1.055}\selectfont
 
-
-\small
 
 \pdfbookmark[0]{When a pairwise preference can enter training}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries When a pairwise preference can enter training\par}
 
@@ -48,11 +52,11 @@
 
 AnchorEval studies the label that a preference model would learn from. Two responses may receive a confident ranking even when the judge reverses its choice after a position swap. The system uses verifier evidence, disagreement and reference coverage to decide which pairs require another judgment.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 Only five training preferences changed under routing. On the external judge panel, six decisions changed correctness. The latter six determine the exact paired test, even though all 620 examples contribute to accuracy.
 
-\sub{A comparison with explicit data roles}
+\section{A comparison with explicit data roles}
 
 C0 covers cases with deterministic evidence. C1 uses the raw judge and C2 fits a text-pair classifier with swap augmentation. C3 calibrates against stratified static anchors. C4 selects references adaptively and estimates the chance that the evaluator is correct. C5 adds a routing policy.
 
@@ -71,13 +75,49 @@ Raw versus routed pair labels & Correct preferences on 620 questions & Single se
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/anchor-eval/tree/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb}{\texttt{4b63d26d9d7d}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
 
-\begingroup \small\linespread{1.02}\selectfont 
+
+\section{What changed in preference supervision?}
+
+\subsection{Independent roles for anchors, routing and fitting}
+
+Separate the source groups before constructing a pair. Use training examples to fit evaluators and blends, calibration examples to construct reliability evidence, and the policy split to choose the threshold. The preference split fixes the rows consumed by the adapters. The final external panel is reserved for scoring. An item appearing under a different response order retains its source identity.
+
+The policy selected the conflict-only variant at threshold 0.5 on 69 policy examples. Its coverage of 0.89855 corresponds to 62 automatically handled examples and seven escalations. The preference pool starts from 70 examples. Four verifier conflicts were blocked, leaving 66 unique item and source identities above the minimum of 50. Of these, 61 retained the same label. The 61/66 agreement rate is 92.4242\%.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17695\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.11615\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.33339\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.3735\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Assignment & \bfseries\color{Teal} Rows & \bfseries\color{Teal} Selection operation & \bfseries\color{Teal} Consequence \\
+\midrule
+Policy & 69 & Choose conflict handling & Seven escalations at the selected point \\
+Preference & 70 & Apply the frozen rule & Four conflicts excluded equally \\
+Adapter input & 66 & Change only the preferred answer & Five reversals \\
+Judge panel & 620 & Score both adapters on every item & Six discordant correctness outcomes \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Even under independent identical trials, zero known errors among 62 auto-labels has a one-sided 95\% upper endpoint $1-0.05^{1/62}=0.0472$. Policy selection on those cases prevents using this illustrative bound as a confirmatory post-selection guarantee.
+
+\subsection{The objective for a reversed pair}
+
+For prompt $x$ and answers $a,b$, define the change in log odds relative to a frozen reference. Use the same tokenization for both arms and sum the training log probabilities over response tokens.
+
+\mathline{d_\theta=\log{\pi_\theta(a\mid x)\over\pi_\theta(b\mid x)}-\log{\pi_0(a\mid x)\over\pi_0(b\mid x)},\qquad \ell(d)=\log(1+e^{-\beta d}).}
+
+Reversing the pair changes the sign of $d$. Factoring $e^{\beta d}$ out of $1+e^{\beta d}$ shows that $\ell(-d)-\ell(d)=\beta d$. At a common parameter vector, the difference between the two average objectives is exactly the sum of those five signed log-odds changes times $\beta/66$. Differentiating gives the corresponding gradient difference. Once the adapters take different updates, their gradients on the 61 other examples can also diverge.
+
+\subsection{Fitting and external scoring}
+
+The archived run used Qwen3-0.6B in BF16 with LoRA on all linear layers. Rank 16 and scale 32 give multiplier 2 in the usual $\alpha/r$ convention. Dropout was 0.05. The optimizer used a learning rate of $5\times10^{-5}$, one example per device step, accumulation over eight and seed 1729. One epoch on 66 examples yields eight full updates and a final two-example update. Both logs report nine steps. The preflight checked the sequence contract before training and reloaded the saved adapter into a fresh base.
+
+\section{Results for the specified comparison}
+
+\begingroup 
 
 \sub{Recorded checks}
 
@@ -118,7 +158,25 @@ The unit of downstream analysis is the judge question. The five training disagre
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{What six discordances can establish}
+
+
+\section{Why the lower fitting loss did not settle the comparison}
+
+Final training losses were 0.4652 for the raw-label arm and 0.3927 for the routed arm. A smaller loss on a changed preference objective compares each fit with its own targets. It does not compare the two policies on identical targets. On the common external panel the raw arm answered two more items correctly. The paired calculation below bounds what those six discordances can establish at this seed.
+
+The financial evidence questions and external judge questions measure different abilities. One can test the preferred response against the supplied financial evidence and still have limited information about its transfer to general answer comparisons. A direct check would preserve the 66 training groups and construct an additional group-disjoint financial panel before selecting another router. Treat that panel and the external questions as separate endpoints.
+
+\section{Separating pair orientation from answer length}
+
+Let $L_a$ and $L_b$ count answer tokens and let $s_a,s_b$ denote the sums of their conditional log probabilities. Under mean log likelihood the adapter prefers $a$ when $s_a L_b>s_b L_a$. A comparison by sums instead uses $s_a>s_b$. For an illustrative $s_a=-12$, $L_a=8$, $s_b=-10$, $L_b=5$, total likelihood prefers $b$ and mean likelihood prefers $a$. This reversal requires no change in fitted parameters.
+
+For the external evaluation, retain the reference answer order and align it to the stored score directions. A swap exchanges both the response indices and the correct label. Reversing only one corrupts the paired table. Record exact ties separately before applying the specified scorer. The strongest check on the six differences is to re-score the same token IDs with the same mask after loading each archived adapter into an identical base.
+
+\subsection{What the two accuracies alone would leave unresolved}
+
+Even with 351 and 349 successes fixed, the common success count can lie anywhere from $351+349-620=80$ to 349. The number of informative pairs can therefore range from two to 540. The observed 347 joint successes narrow this range to six. This is why independent standard errors based only on the published marginal accuracies fail to use the most informative part of the record.
+
+\section{What six discordances can establish}
 
 Denote raw-only and routed-only successes by $b$ and $c$. Write $h$ for joint successes. Then $h=351-4=347=349-2$, and $620-h-b-c=267$ pairs failed under both adapters. This reconstruction checks both the trial count and the direction of the observed change.
 
@@ -146,33 +204,47 @@ Under the null of independent fair orientations among discordant pairs, the rout
 
 Only the third row describes the reported panel. One reorientation would make the result a tie. Holding the number of disagreements fixed is a diagnostic for resolution, not a model of what another training seed would produce.
 
-\chaptertitle{04\quad VERIFICATION}{Recovering the paired information}
+
+
+\section{Anchor construction and the training record}
+
+\subsection{Adaptive anchor and verifier features}
+
+{\small\sffamily\color{Muted}A1, p. 4\par}\nopagebreak
+
+AAL adapts a reference-state principle to evaluator calibration. The pipeline builds a group-disjoint, diverse, verifier-supported anchor set to improve state comparability, quantify reference coverage, and generate downstream confidence features.
+
+VCC estimates evaluator correctness from observable reliability evidence rather than trusting a raw score alone.
+
+\subsection{Matched fitting on the financial pairs}
+
+{\small\sffamily\color{Muted}A1, pp. 6, 8\par}\nopagebreak
+
+Raw and routed arms used the same base model, identical item identities/source groups, equal pair budget, seed, sequence contract, LoRA structure, epoch budget, and held-out scoring rule. Label source was the intended treatment difference.
+
+Both raw and routed arms passed model/tokenizer loading, DPO schema and tokenization, LoRA attachment, one optimizer step, adapter save, fresh-base reload, and CUDA forward inference before full training was admitted.
+
+Training loss was not treated as the primary comparison metric. The adapters were compared using identical locked held-out behavior.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad judge question}
 
 Align response order before comparing pair labels. Retain one row per judge item with both scores and the length normalization convention. Reconstruct the four cells before bootstrapping. For a repeated training study, vary adapter seeds separately from the resampling of judge items.
 
-\sub{Statistical considerations}
-
-For two binary outcomes measured on the same eligible units, let $g$ count changes from failure to success and $l$ changes from success to failure. Define $D_i$ as candidate success minus reference success. Under independent pairs the sample mean and its estimated variance are
-
-\mathline{\bar D=\frac{g-l}{n},\qquad \widehat{\operatorname{Var}}(\bar D)=\frac{g+l-n\bar D^2}{n(n-1)}\quad(n>1).}
-
-Each discordance contributes one squared difference and each agreement contributes zero. Centering these squares and dividing by the sample degrees of freedom gives the variance formula. Marginal success totals recover the numerator of the mean, but generally leave $g+l$ unknown.
-
-Retain tied failures in the denominator. When records share an underlying source, sum paired changes within that source before assessing uncertainty. An exact sign comparison assumes independent orientations under its null. A test on a selected subset answers a narrower question than a comparison across all scheduled cases.
-
 \sub{Archived supervision}
 
 The repository describes the training protocol. Recomputing these counts requires the archived predictions.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{anchor-eval}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/README.md}{Project documentation}}
 
@@ -184,15 +256,27 @@ The repository describes the training protocol. Recomputing these counts require
 
 \entry{R5}{\href{https://github.com/ReviveCoding/anchor-eval/blob/4b63d26d9d7d6403a5c6b5b210052ccaa5d04dbb/docs/GPU_DPO_PROTOCOL.md}{docs/\allowbreak{}GPU\_\allowbreak{}DPO\_\allowbreak{}PROTOCOL.md}}
 
-\entry{A1}{Jinwoo Bae. AnchorEval. Detailed Technical Documentation Report, sections 9 to 13. LoRA supervision and JudgeBench transfer.}
+
+
+\entry{A1}{Jinwoo Bae. \emph{AnchorEval. Detailed technical documentation}. Author archive. Page references identify the material adapted in the experimental account.}
 
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 JudgeBench [M1] supplies the downstream questions. LoRA [M2] defines the adapter family. The test conditions on matched changes in correctness [M3]. It evaluates transfer after training, a different question from judging the accepted labels directly.
 
+
+
+\textsf{\color{Teal}[S1]} The loss identity uses the frozen-reference form of direct preference optimization.
+
+\textsf{\color{Teal}[S2]} FinQA describes the structure of financial evidence questions. The external transfer result uses JudgeBench.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://arxiv.org/abs/2410.12784}{Sijun Tan et al. (2024). JudgeBench: A Benchmark for Evaluating LLM-based Judges. arXiv 2410.12784.}}
 
@@ -200,9 +284,17 @@ JudgeBench [M1] supplies the downstream questions. LoRA [M2] defines the adapter
 
 \entry{M3}{\href{https://doi.org/10.1007/BF02295996}{Q. McNemar (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika. 10.1007/BF02295996}}
 
+
+
+\entry{S1}{\href{https://arxiv.org/abs/2305.18290}{Rafael Rafailov et al. (2023). Direct Preference Optimization: Your Language Model is Secretly a Reward Model. arXiv 2305.18290.}}
+
+\entry{S2}{\href{https://doi.org/10.18653/v1/2021.emnlp-main.300}{Zhiyu Chen et al. (2021). FinQA. A dataset of numerical reasoning over financial data. EMNLP, 3697-3711.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/anchor-eval}{ReviveCoding / anchor-eval}\par}
 
